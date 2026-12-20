@@ -4,11 +4,11 @@ import { useQuery } from 'convex/react';
 import { Tabs } from 'expo-router';
 import { LucideHome, LucideMessageCircle, LucidePlusCircle, LucideSearch, LucideUser } from 'lucide-react-native';
 import React from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, type ColorValue } from 'react-native';
 import { Badge, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-function MessagesTabIcon({ color, size }: { color: string; size: number }) {
+function MessagesTabIcon({ color, size }: { color: ColorValue; size: number }) {
     const { sessionToken } = useAuthStore();
     const unreadCount = useQuery(
         api.chat.getUnreadMessageCount,

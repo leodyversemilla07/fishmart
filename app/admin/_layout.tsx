@@ -26,6 +26,7 @@ export default function AdminLayout() {
     return (
         <Stack
             screenOptions={{
+                headerTransparent: false,
                 headerStyle: { backgroundColor: theme.colors.primary },
                 headerTintColor: 'white',
                 headerTitleStyle: { fontWeight: 'bold' },

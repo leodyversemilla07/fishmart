@@ -5,8 +5,8 @@
  */
 
 import { NeutralColors, BorderRadius, Spacing } from '@/constants/design-system/tokens';
-import React, { useEffect, useRef } from 'react';
-import { Animated, DimensionValue, StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useEffect } from 'react';
+import { Animated, DimensionValue, StyleSheet, View, ViewStyle, useAnimatedValue } from 'react-native';
 
 type SkeletonVariant = 'text' | 'circular' | 'rectangular' | 'rounded';
 
@@ -25,7 +25,7 @@ export function Skeleton({
   style,
   animation = 'pulse',
 }: SkeletonProps) {
-  const animatedValue = useRef(new Animated.Value(0)).current;
+  const animatedValue = useAnimatedValue(0);
 
   useEffect(() => {
     if (animation === 'none') return;

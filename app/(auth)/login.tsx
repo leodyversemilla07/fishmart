@@ -1,3 +1,4 @@
+import { HeroBackground } from '@/components/hero-background';
 import { api } from '@/convex/_generated/api';
 import { useAuthStore } from '@/store/authStore';
 import { useAction } from 'convex/react';
@@ -6,7 +7,7 @@ import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
 
 export default function LoginScreen() {
@@ -59,8 +60,7 @@ export default function LoginScreen() {
     return (
         <View style={styles.container}>
             <StatusBar style="light" />
-            <ImageBackground
-                source={require('@/assets/images/hero.png')}
+            <HeroBackground
                 style={styles.backgroundImage}
                 imageStyle={{ opacity: 0.6 }}
             >
@@ -136,7 +136,7 @@ export default function LoginScreen() {
                         </ScrollView>
                     </KeyboardAvoidingView>
                 </View>
-            </ImageBackground>
+            </HeroBackground>
         </View>
     );
 }

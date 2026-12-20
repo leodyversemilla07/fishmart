@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import HomeScreen from '../(tabs)/index';
+import HomeScreen from '@/app/(tabs)/index';
 
 jest.mock('convex/react', () => ({
   useQuery: jest.fn((_query: unknown, args?: { status?: string; sessionToken?: string }) => {
@@ -68,8 +68,8 @@ describe('HomeScreen', () => {
     jest.restoreAllMocks();
   });
 
-  it('renders category names from joined product data', () => {
-    const { getByText } = render(<HomeScreen />);
+  it('renders category names from joined product data', async () => {
+    const { getByText } = await render(<HomeScreen />);
 
     expect(getByText('Guppies')).toBeTruthy();
     expect(getByText('Blue Guppy')).toBeTruthy();

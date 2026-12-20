@@ -8,7 +8,7 @@ import { Image as ExpoImage } from 'expo-image';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LucideArrowLeft, LucideCamera, LucideX } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,7 +35,7 @@ export default function EditProductScreen() {
 
     // Convex Query
     const product = useQuery(api.products.get, productId ? { id: productId } : "skip");
-    const hydratedProductRef = useRef<Id<"products"> | null>(null);
+    const [hydratedProductId, setHydratedProductId] = useState<Id<"products">>();
     const categoriesList = useQuery(api.categories.list) || [];
     const updateProductMutation = useMutation(api.products.update);
 
@@ -49,38 +49,25 @@ export default function EditProductScreen() {
 
     const [images, setImages] = useState<ProductImage[]>([]);
 
-    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (product === undefined) return;
-        if (product === null) {
-            setLoading(false);
-            return;
-        }
-        // Hydrate the form once per product so live query updates cannot
-        // overwrite in-progress edits.
-        if (hydratedProductRef.current === product._id) return;
-        hydratedProductRef.current = product._id;
-
-        setName(product.name || '');
-        setDescription(product.description || '');
-        setPrice(product.price?.toString() || '');
-        setStock(product.stock?.toString() || '1');
-        setCity(product.city || '');
-        setProvince(product.province || '');
+    // Initialize once per product so live updates do not overwrite edits.
+    if (product && hydratedProductId !== product._id) {
+        setHydratedProductId(product._id);
+        setName(product.name ?? '');
+        setDescription(product.description ?? '');
+        setPrice(product.price.toString());
+        setStock(product.stock.toString());
+        setCity(product.city ?? '');
+        setProvince(product.province ?? '');
         setCategory(product.categoryId);
-
-        if (product.images && product.images.length > 0) {
-            setImages(product.images.map((img: { _id: string; imageUrl: string }) => ({
-                id: img._id,
-                imageUrl: img.imageUrl,
-                isExisting: true,
-            })));
-        }
-        setLoading(false);
-    }, [product]);
+        setImages(product.images.map((image) => ({
+            id: image._id,
+            imageUrl: image.imageUrl,
+            isExisting: true,
+        })));
+    }
 
     const handlePickImages = async () => {
         try {
@@ -159,7 +146,7 @@ export default function EditProductScreen() {
         }
     };
 
-    if (loading || product === undefined) {
+    if (product === undefined) {
         return (
             <View style={[styles.container, styles.loadingContainer]}>
                 <ActivityIndicator size="large" color={theme.colors.primary} />

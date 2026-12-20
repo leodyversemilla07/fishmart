@@ -1,9 +1,11 @@
 import { api } from '@/convex/_generated/api';
 import { convex } from '@/lib/convex';
 import { useAuthStore } from '@/store/authStore';
+import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
@@ -11,7 +13,6 @@ import { Platform } from 'react-native';
 // Configure how notifications are shown when the app is in the foreground.
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldShowAlert: true,
         shouldPlaySound: true,
         shouldSetBadge: true,
         shouldShowBanner: true,
@@ -50,7 +51,7 @@ async function ensureAndroidNotificationChannel() {
 
     await Notifications.setNotificationChannelAsync('fishmart-default', {
         name: 'Fishmart Notifications',
-        importance: Notifications.AndroidImportance.MAX,
+        importance: AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#0A84FF',
     });
@@ -89,6 +90,7 @@ export function usePushNotifications() {
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
     const registeredTokenRef = useRef<RegisteredPushToken | null>(null);
     const isWeb = Platform.OS === 'web';
+    const supportsRemotePush = !isWeb && !isRunningInExpoGo();
 
     useEffect(() => {
         if (isWeb) return;
@@ -111,7 +113,7 @@ export function usePushNotifications() {
     useEffect(() => {
         const client = convex;
         const authToken = sessionToken;
-        if (isWeb || !isAuthenticated || !authToken || !client) return;
+        if (!supportsRemotePush || !isAuthenticated || !authToken || !client) return;
         const convexClient = client;
         const token = authToken;
 
@@ -182,5 +184,5 @@ export function usePushNotifications() {
                 }
             });
         };
-    }, [isAuthenticated, isWeb, sessionToken]);
+    }, [isAuthenticated, supportsRemotePush, sessionToken]);
 }

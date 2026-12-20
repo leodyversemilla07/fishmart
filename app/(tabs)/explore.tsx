@@ -5,7 +5,7 @@ import { usePaginatedQuery, useQuery } from 'convex/react';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LucideFilter, LucideMapPin, LucideStar, LucideX } from 'lucide-react-native';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { ActivityIndicator, Dimensions, FlatList, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Chip, Divider, RadioButton, Searchbar, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,35 +55,25 @@ export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ search?: string, category?: string }>();
 
-  const [searchQuery, setSearchQuery] = useState(params.search || '');
-  const [selectedCategory, setSelectedCategory] = useState<'all' | Id<"categories">>('all');
-  // Once the user taps a category chip, stop re-applying deep-linked params.
-  const categoryTouchedRef = useRef(false);
+  const [searchQuery, setSearchQuery] = useState(params.search ?? '');
+  const [categoryOverride, setSelectedCategory] = useState<'all' | Id<"categories">>();
+  const [previousSearch, setPreviousSearch] = useState(params.search);
+  const [previousCategory, setPreviousCategory] = useState(params.category);
 
-  // Sync search query from URL params when navigating from home
-  useEffect(() => {
-    if (params.search) {
-      setSearchQuery(params.search);
-    }
-  }, [params.search]);
+  // A new navigation parameter replaces the local input it controls.
+  if (params.search !== previousSearch) {
+    setPreviousSearch(params.search);
+    setSearchQuery(params.search ?? '');
+  }
+  if (params.category !== previousCategory) {
+    setPreviousCategory(params.category);
+    setSelectedCategory(undefined);
+  }
 
-  // Convex Hooks
   const dbCategories = useQuery(api.categories.list) || [];
-
-  // Find category ID from slug if passed via params
-  const categoryIdFromSlug = params.category && params.category !== 'all'
-    ? dbCategories.find((c: Category) => c.slug === params.category)?._id
-    : undefined;
-
-  // Sync category selection when navigating with category param
-  useEffect(() => {
-    if (categoryTouchedRef.current) return;
-    if (params.category === 'all') {
-      setSelectedCategory('all');
-    } else if (categoryIdFromSlug) {
-      setSelectedCategory(categoryIdFromSlug);
-    }
-  }, [categoryIdFromSlug, params.category]);
+  const selectedCategory = categoryOverride
+    ?? dbCategories.find((category) => category.slug === params.category)?._id
+    ?? 'all';
 
   // Filter States
   const [filterVisible, setFilterVisible] = useState(false);
@@ -177,7 +167,6 @@ export default function ExploreScreen() {
         <Chip
           selected={selectedCategory === 'all'}
           onPress={() => {
-            categoryTouchedRef.current = true;
             setSelectedCategory('all');
           }}
           mode="outlined"
@@ -200,7 +189,6 @@ export default function ExploreScreen() {
             key={category._id}
             selected={selectedCategory === category._id}
             onPress={() => {
-              categoryTouchedRef.current = true;
               setSelectedCategory(category._id);
             }}
             mode="outlined"
@@ -248,7 +236,7 @@ export default function ExploreScreen() {
           ListFooterComponent={
             paginationStatus === 'LoadingMore' ? (
               <ActivityIndicator style={{ marginVertical: 16 }} color={theme.colors.primary} />
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>

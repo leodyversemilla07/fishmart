@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useMutation, useQuery } from 'convex/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LucideArrowLeft } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Checkbox, HelperText, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,34 +22,29 @@ export default function AddressFormScreen() {
     const createAddressMutation = useMutation(api.users.addAddress);
     const updateAddressMutation = useMutation(api.users.updateAddress);
 
-    const [firstName, setFirstName] = useState('');
-    const [middleName, setMiddleName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [phoneNumber, setPhoneNumber] = useState('');
-    const [streetAddress, setStreetAddress] = useState('');
-    const [barangay, setBarangay] = useState('');
-    const [city, setCity] = useState('');
-    const [province, setProvince] = useState('');
-    const [postalCode, setPostalCode] = useState('');
-    const [isDefault, setIsDefault] = useState(false);
+    const [editedFirstName, setFirstName] = useState<string>();
+    const firstName = editedFirstName ?? address?.firstName ?? '';
+    const [editedMiddleName, setMiddleName] = useState<string>();
+    const middleName = editedMiddleName ?? address?.middleName ?? '';
+    const [editedLastName, setLastName] = useState<string>();
+    const lastName = editedLastName ?? address?.lastName ?? '';
+    const [editedPhoneNumber, setPhoneNumber] = useState<string>();
+    const phoneNumber = editedPhoneNumber ?? address?.phoneNumber ?? '';
+    const [editedStreetAddress, setStreetAddress] = useState<string>();
+    const streetAddress = editedStreetAddress ?? address?.streetAddress ?? '';
+    const [editedBarangay, setBarangay] = useState<string>();
+    const barangay = editedBarangay ?? address?.barangay ?? '';
+    const [editedCity, setCity] = useState<string>();
+    const city = editedCity ?? address?.city ?? '';
+    const [editedProvince, setProvince] = useState<string>();
+    const province = editedProvince ?? address?.province ?? '';
+    const [editedPostalCode, setPostalCode] = useState<string>();
+    const postalCode = editedPostalCode ?? address?.postalCode ?? '';
+    const [editedIsDefault, setIsDefault] = useState<boolean>();
+    const isDefault = editedIsDefault ?? address?.isDefault ?? false;
 
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (address) {
-            setFirstName(address.firstName || '');
-            setMiddleName(address.middleName || '');
-            setLastName(address.lastName || '');
-            setPhoneNumber(address.phoneNumber || '');
-            setStreetAddress(address.streetAddress || '');
-            setBarangay(address.barangay || '');
-            setCity(address.city || '');
-            setProvince(address.province || '');
-            setPostalCode(address.postalCode || '');
-            setIsDefault(address.isDefault || false);
-        }
-    }, [address]);
 
     const handleSubmit = async () => {
         if (!firstName.trim() || !lastName.trim() || !phoneNumber.trim() || !streetAddress.trim() || !barangay.trim() || !city.trim() || !province.trim()) {

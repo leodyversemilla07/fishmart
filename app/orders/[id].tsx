@@ -38,6 +38,18 @@ function formatRemainingTime(ms: number) {
     return `${minutes}m ${seconds}s`;
 }
 
+function OrderStatusIcon({ status, color }: { status: string; color: string }) {
+    switch (status) {
+        case 'CONFIRMED':
+        case 'PROCESSING':
+            return <LucidePackage size={32} color={color} />;
+        case 'SHIPPED':
+            return <LucideTruck size={32} color={color} />;
+        default:
+            return <LucideBox size={32} color={color} />;
+    }
+}
+
 export default function OrderDetailsScreen() {
     const theme = useTheme();
     const insets = useSafeAreaInsets();
@@ -50,7 +62,7 @@ export default function OrderDetailsScreen() {
     const cancelOrder = useMutation(api.orders.cancel);
     const ensureConversation = useMutation(api.chat.ensureConversation);
     const loading = order === undefined;
-    const [now, setNow] = useState(Date.now());
+    const [now, setNow] = useState(Date.now);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -62,17 +74,6 @@ export default function OrderDetailsScreen() {
             case 'CANCELLED': return '#EF4444';
             case 'REFUNDED': return '#6B7280';
             default: return '#64748B';
-        }
-    };
-
-    const getStatusIcon = (status: string) => {
-        switch (status) {
-            case 'PENDING': return LucideBox;
-            case 'CONFIRMED': return LucidePackage;
-            case 'PROCESSING': return LucidePackage;
-            case 'SHIPPED': return LucideTruck;
-            case 'DELIVERED': return LucideBox;
-            default: return LucideBox;
         }
     };
 
@@ -212,7 +213,6 @@ export default function OrderDetailsScreen() {
         );
     }
 
-    const StatusIcon = getStatusIcon(order.status);
     const canCancelOrder = order.status === 'PENDING' && order.paymentStatus !== 'PAID';
 
     return (
@@ -236,7 +236,7 @@ export default function OrderDetailsScreen() {
                     <Card.Content>
                         <View style={styles.statusHeader}>
                             <View style={[styles.statusIconContainer, { backgroundColor: getStatusColor(order.status) + '20' }]}>
-                                <StatusIcon size={32} color={getStatusColor(order.status)} />
+                                <OrderStatusIcon status={order.status} color={getStatusColor(order.status)} />
                             </View>
                             <View style={styles.statusInfo}>
                                 <Chip

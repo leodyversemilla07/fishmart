@@ -4,7 +4,7 @@ Fishmart is an Expo Router mobile marketplace for guppy breeders and aquatic hob
 
 ## Stack
 
-- Expo SDK 54 / React Native
+- Expo SDK 58 / React Native 0.88 / React 19.3
 - Expo Router
 - Convex
 - React Native Paper
@@ -22,7 +22,7 @@ Fishmart is an Expo Router mobile marketplace for guppy breeders and aquatic hob
 
 ## Requirements
 
-- Node.js 18+
+- Node.js 22.13+ (use a supported LTS release)
 - npm
 - A Convex deployment
 - PayMongo credentials for online payments
@@ -56,10 +56,13 @@ Run Convex codegen/dev server:
 npm run convex:dev
 ```
 
-Start the Expo app:
+Build and run the native development client with `npm run android` or `npm run ios`. Rebuild it after upgrading the Expo SDK; Android remote push notifications require a development build, not Expo Go.
+
+Start Metro for an installed development client, or run the web app:
 
 ```bash
 npm run start
+npm run web
 ```
 
 Useful checks:

@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import OrdersScreen from '../orders/index';
+import OrdersScreen from '@/app/orders/index';
 
 jest.mock('convex/react', () => ({
   useQuery: jest.fn(() => [
@@ -31,8 +31,8 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 describe('OrdersScreen', () => {
-  it('shows retry payment for unpaid online orders', () => {
-    const { getByText } = render(<OrdersScreen />);
+  it('shows retry payment for unpaid online orders', async () => {
+    const { getByText } = await render(<OrdersScreen />);
 
     expect(getByText('Retry Payment')).toBeTruthy();
   });

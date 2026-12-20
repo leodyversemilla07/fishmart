@@ -8,13 +8,12 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { convex } from '@/lib/convex';
 import { useAuthStore } from '@/store/authStore';
-import { ThemeProvider } from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConvexProvider } from 'convex/react';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View, StyleSheet, useColorScheme as useRNColorScheme } from 'react-native';
+import React, { useEffect, useSyncExternalStore } from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { PaperProvider, Text, useTheme } from 'react-native-paper';
 import 'react-native-reanimated';
 
@@ -24,9 +23,7 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-function SplashScreen() {
-  const scheme = useRNColorScheme();
-  const isDark = scheme === 'dark';
+function SplashScreen({ isDark }: { isDark: boolean }) {
   return (
     <View style={[styles.splash, { backgroundColor: isDark ? '#1a1a2e' : '#f8f9fa' }]}>
       <ActivityIndicator size="large" color={isDark ? '#60A5FA' : '#0A84FF'} />
@@ -37,29 +34,13 @@ function SplashScreen() {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { isAuthenticated } = useAuthStore();
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSyncExternalStore(
+    useAuthStore.persist.onFinishHydration,
+    useAuthStore.persist.hasHydrated,
+    () => false
+  );
 
-  // Register for push notifications when authenticated and hydrated
   usePushNotifications();
-
-  // Zustand persist middleware fires onRehydrateStorage callback.
-  // We use a small effect to wait for hydration.
-  useEffect(() => {
-    // Zustand persist middleware fires rehydration synchronously
-    // on first access, so checking after a microtask is enough
-    const unsubFinish = useAuthStore.persist.onFinishHydration(() => {
-      setHydrated(true);
-    });
-
-    // If already hydrated (e.g. re-render), mark it
-    if (useAuthStore.persist.hasHydrated()) {
-      setHydrated(true);
-    }
-
-    return () => {
-      unsubFinish();
-    };
-  }, []);
 
   // After hydration, ensure initialized is set so downstream knows we're ready
   useEffect(() => {
@@ -76,7 +57,7 @@ export default function RootLayout() {
   if (!hydrated) {
     return (
       <PaperProvider theme={paperTheme}>
-        <SplashScreen />
+        <SplashScreen isDark={colorScheme === 'dark'} />
       </PaperProvider>
     );
   }

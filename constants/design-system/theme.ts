@@ -5,7 +5,7 @@
  * Integrates with React Native Paper's MD3 theme system.
  */
 
-import { DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme } from 'expo-router';
 import { MD3DarkTheme, MD3LightTheme, configureFonts, useTheme as usePaperTheme, type MD3Theme } from 'react-native-paper';
 import {
   BrandColors,

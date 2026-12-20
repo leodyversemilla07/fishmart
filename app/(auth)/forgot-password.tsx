@@ -1,20 +1,25 @@
+import { HeroBackground } from '@/components/hero-background';
 import { api } from '@/convex/_generated/api';
 import { useAction } from 'convex/react';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
-import { ImageBackground, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, TextInput } from 'react-native-paper';
 
 type Step = 'request' | 'sent' | 'reset' | 'success';
 
 export default function ForgotPasswordScreen() {
-    const params = useLocalSearchParams<{ token?: string }>();
-    const [step, setStep] = useState<Step>('request');
+    const { token } = useLocalSearchParams<{ token?: string }>();
+    return <ForgotPasswordForm key={token ?? ''} token={token} />;
+}
+
+function ForgotPasswordForm({ token }: { token?: string }) {
+    const [step, setStep] = useState<Step>(token ? 'reset' : 'request');
     const [email, setEmail] = useState('');
-    const [resetToken, setResetToken] = useState('');
+    const [resetToken, setResetToken] = useState(token ?? '');
     const [newPassword, setNewPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -22,13 +27,6 @@ export default function ForgotPasswordScreen() {
 
     const forgotPasswordAction = useAction(api.auth.forgotPassword);
     const resetPasswordAction = useAction(api.auth.resetPassword);
-
-    useEffect(() => {
-        if (params.token) {
-            setResetToken(params.token);
-            setStep('reset');
-        }
-    }, [params.token]);
 
     const handleRequestReset = async () => {
         if (!email) {
@@ -95,8 +93,7 @@ export default function ForgotPasswordScreen() {
     return (
         <View style={styles.container}>
             <StatusBar style="light" />
-            <ImageBackground
-                source={require('@/assets/images/hero.png')}
+            <HeroBackground
                 style={styles.backgroundImage}
                 imageStyle={{ opacity: 0.6 }}
             >
@@ -255,7 +252,7 @@ export default function ForgotPasswordScreen() {
                         </ScrollView>
                     </KeyboardAvoidingView>
                 </View>
-            </ImageBackground>
+            </HeroBackground>
         </View>
     );
 }

@@ -14,7 +14,7 @@ export default function ReservationMetricsScreen() {
   const insets = useSafeAreaInsets();
   const { sessionToken, user } = useAuthStore();
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(Date.now());
+  const [refreshKey, setRefreshKey] = useState(Date.now);
 
   const metrics = useQuery(
     api.orders.getReservationMetrics,

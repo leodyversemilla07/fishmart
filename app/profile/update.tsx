@@ -4,7 +4,7 @@ import { pickImage, uploadImage } from '@/utils/upload';
 import { useMutation, useQuery } from 'convex/react';
 import { router } from 'expo-router';
 import { LucideArrowLeft, LucideCamera, LucidePhone, LucideStore, LucideUser } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Avatar, Button, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,26 +20,20 @@ export default function UpdateProfileScreen() {
 
     const [saving, setSaving] = useState(false);
 
-    const [firstName, setFirstName] = useState('');
-    const [middleName, setMiddleName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [phoneNumber, setPhoneNumber] = useState('');
-    const [shopName, setShopName] = useState('');
-    const [shopDescription, setShopDescription] = useState('');
-    const [shopLogo, setShopLogo] = useState('');
+    const [editedFirstName, setFirstName] = useState<string>();
+    const firstName = editedFirstName ?? profile?.firstName ?? '';
+    const [editedMiddleName, setMiddleName] = useState<string>();
+    const middleName = editedMiddleName ?? profile?.middleName ?? '';
+    const [editedLastName, setLastName] = useState<string>();
+    const lastName = editedLastName ?? profile?.lastName ?? '';
+    const [editedPhoneNumber, setPhoneNumber] = useState<string>();
+    const phoneNumber = editedPhoneNumber ?? profile?.phoneNumber ?? '';
+    const [editedShopName, setShopName] = useState<string>();
+    const shopName = editedShopName ?? profile?.shopName ?? '';
+    const [editedShopDescription, setShopDescription] = useState<string>();
+    const shopDescription = editedShopDescription ?? profile?.shopDescription ?? '';
+    const shopLogo = profile?.shopLogo ?? '';
     const [newImage, setNewImage] = useState<{ uri: string, base64?: string | null } | null>(null);
-
-    useEffect(() => {
-        if (profile) {
-            setFirstName(profile.firstName || '');
-            setMiddleName(profile.middleName || '');
-            setLastName(profile.lastName || '');
-            setPhoneNumber(profile.phoneNumber || '');
-            setShopName(profile.shopName || '');
-            setShopDescription(profile.shopDescription || '');
-            setShopLogo(profile.shopLogo || '');
-        }
-    }, [profile]);
 
     const handlePickImage = async () => {
         try {

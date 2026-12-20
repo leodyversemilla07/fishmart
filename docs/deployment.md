@@ -5,9 +5,9 @@ This guide covers how to build and deploy the FishMart application for Android a
 ## Prerequisites
 
 Ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (LTS)
+- [Node.js](https://nodejs.org/) 22.13+ (use a supported LTS release)
 - [JDK 17](https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html) (Required for Android builds)
-- [Android Studio](https://developer.android.com/studio) (with Android SDK and Command Import Tools)
+- [Android Studio](https://developer.android.com/studio) with Android SDK Platform 37 and command-line tools (Expo SDK 58 compiles against API 37 and targets API 36)
 - [EAS CLI](https://expo.dev/eas): `npm install -g eas-cli`
 
 ## Environment Setup
@@ -67,9 +67,9 @@ eas build --profile production --platform android
 *Note: `eas build --local` for Android is not supported natively on Windows (requires WSL). Use Gradle directly.*
 
 #### 1. Prebuild
-Generate the native Android directories (`/android`):
+Generate the Android project from the Expo config. Back up any manual changes in `android/` first: prebuild regenerates that directory by default.
 ```bash
-npx expo prebuild
+npx expo prebuild --platform android
 ```
 
 #### 2. Build Debug APK
@@ -96,7 +96,7 @@ cd android
 
 ## 3. iOS Deployment
 
-*Note: Building for iOS requires a macOS machine.*
+*Local iOS builds require macOS. Expo SDK 58 supports iOS 16.4 and later; the default EAS SDK 58 image uses Xcode 27.1.*
 
 ### EAS Cloud Build
 ```bash

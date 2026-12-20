@@ -1,3 +1,4 @@
+import { HeroBackground } from '@/components/hero-background';
 import { ProductCard } from '@/components/fish/product-card';
 import { api } from '@/convex/_generated/api';
 import type { Category, Product } from '@/types';
@@ -9,7 +10,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { LucideBell, LucideShoppingCart } from 'lucide-react-native';
 import { useState } from 'react';
-import { ImageBackground, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Avatar, Badge, Button, Searchbar, Text, useTheme } from 'react-native-paper';
 
 export default function HomeScreen() {
@@ -56,8 +57,7 @@ export default function HomeScreen() {
       <StatusBar style="light" />
 
       {/* Hero Section */}
-      <ImageBackground
-        source={require('@/assets/images/hero.png')}
+      <HeroBackground
         style={styles.hero}
         imageStyle={styles.heroImage}
       >
@@ -107,7 +107,7 @@ export default function HomeScreen() {
             </Text>
           </View>
         </View>
-      </ImageBackground>
+      </HeroBackground>
 
       <View style={styles.content}>
         {/* Search Section */}

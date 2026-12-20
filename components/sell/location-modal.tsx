@@ -33,49 +33,38 @@ export function LocationModal({
 }: LocationModalProps) {
     const theme = useTheme();
 
-    const [locations, setLocations] = useState<PSGCLocation[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [result, setResult] = useState<{ url: string; locations: PSGCLocation[] }>();
     const [searchQuery, setSearchQuery] = useState('');
+    const url = type === 'province'
+        ? 'https://psgc.gitlab.io/api/provinces/'
+        : selectedCode && `https://psgc.gitlab.io/api/provinces/${selectedCode}/cities-municipalities/`;
+    const locations = result?.url === url ? result?.locations ?? [] : [];
+    const loading = Boolean(visible && url && result?.url !== url);
 
     useEffect(() => {
-        if (!visible || type !== 'province') return;
-        fetchProvinces();
-    }, [visible, type]);
+        if (!visible || !url) return;
 
-    useEffect(() => {
-        if (!visible || type !== 'city' || !selectedCode) return;
-        fetchCities(selectedCode);
-    }, [visible, type, selectedCode]);
+        const controller = new AbortController();
 
-    const fetchProvinces = async () => {
-        try {
-            setLoading(true);
-            const response = await fetch('https://psgc.gitlab.io/api/provinces/');
-            const data: PSGCLocation[] = await response.json();
-            const sorted = data.sort((a, b) => a.name.localeCompare(b.name));
-            setLocations(sorted);
-        } catch (err) {
-            console.error('Failed to fetch provinces:', err);
-        } finally {
-            setLoading(false);
+        async function loadLocations(endpoint: string) {
+            try {
+                const response = await fetch(endpoint, { signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data: PSGCLocation[] = await response.json();
+                if (!controller.signal.aborted) {
+                    setResult({ url: endpoint, locations: data.sort((a, b) => a.name.localeCompare(b.name)) });
+                }
+            } catch (error) {
+                if (!controller.signal.aborted) {
+                    console.error('Failed to fetch locations:', error);
+                    setResult({ url: endpoint, locations: [] });
+                }
+            }
         }
-    };
 
-    const fetchCities = async (provinceCode: string) => {
-        try {
-            setLoading(true);
-            const response = await fetch(
-                `https://psgc.gitlab.io/api/provinces/${provinceCode}/cities-municipalities/`
-            );
-            const data: PSGCLocation[] = await response.json();
-            const sorted = data.sort((a, b) => a.name.localeCompare(b.name));
-            setLocations(sorted);
-        } catch (err) {
-            console.error('Failed to fetch cities:', err);
-        } finally {
-            setLoading(false);
-        }
-    };
+        void loadLocations(url);
+        return () => controller.abort();
+    }, [visible, url]);
 
     const filteredLocations = locations.filter((loc) =>
         loc.name.toLowerCase().includes(searchQuery.toLowerCase())

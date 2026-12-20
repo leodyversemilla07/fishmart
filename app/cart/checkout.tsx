@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { LucideArrowLeft, LucideCreditCard, LucideMapPin, LucideTruck, LucideShield } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Button, Card, Divider, RadioButton, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,21 +37,14 @@ export default function CheckoutScreen() {
     const profile = useQuery(api.users.getProfileById, sessionToken ? { sessionToken } : "skip");
     const createOrder = useMutation(api.orders.create);
     const createCheckoutSession = useAction(api.paymongo.createCheckoutSession);
-    const addresses = useMemo(() => profile?.addresses ?? [], [profile?.addresses]);
+    const addresses = profile?.addresses ?? [];
 
-    const [selectedAddress, setSelectedAddress] = useState<Id<"addresses"> | null>(null);
+    const [addressChoice, setSelectedAddress] = useState<Id<"addresses"> | null>(null);
+    const selectedAddress = addresses.find((address) => address._id === addressChoice)?._id
+        ?? addresses.find((address) => address.isDefault)?._id
+        ?? addresses[0]?._id;
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
     const [submitting, setSubmitting] = useState(false);
-
-    // Effect to select default address
-    React.useEffect(() => {
-        if (addresses.length > 0 && !selectedAddress) {
-            const defaultAddress = addresses.find((a: Address) => a.isDefault) || addresses[0];
-            if (defaultAddress) {
-                setSelectedAddress(defaultAddress._id);
-            }
-        }
-    }, [addresses, selectedAddress]);
 
     const shippingFee = 50; // Flat fee for demo
     const total = totalPrice() + shippingFee;
