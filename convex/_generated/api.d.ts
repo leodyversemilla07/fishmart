@@ -20,6 +20,7 @@ import type * as lib_payments from "../lib/payments.js";
 import type * as lib_reviews from "../lib/reviews.js";
 import type * as lib_session from "../lib/session.js";
 import type * as lib_users from "../lib/users.js";
+import type * as lib_webhooks from "../lib/webhooks.js";
 import type * as notifications from "../notifications.js";
 import type * as orders from "../orders.js";
 import type * as paymongo from "../paymongo.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   "lib/reviews": typeof lib_reviews;
   "lib/session": typeof lib_session;
   "lib/users": typeof lib_users;
+  "lib/webhooks": typeof lib_webhooks;
   notifications: typeof notifications;
   orders: typeof orders;
   paymongo: typeof paymongo;

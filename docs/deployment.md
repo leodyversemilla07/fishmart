@@ -12,21 +12,10 @@ Ensure you have the following installed:
 
 ## Environment Setup
 
-1. **Environment Variables**: Ensure your `.env` (or `.env.local` for dev) file is populated.
-   ```env
-   CONVEX_DEPLOYMENT=...
-   NEXT_PUBLIC_CONVEX_URL=...
-   EXPO_PUBLIC_CONVEX_URL=...
-   PAYMONGO_SECRET_KEY=...
-   PAYMONGO_WEBHOOK_SECRET=...
-   RESEND_API_KEY=...
-   RESEND_FROM_EMAIL="Fishmart <no-reply@your-domain.com>"
-   PASSWORD_RESET_URL_BASE=fishmart://forgot-password
-   ```
+1. **Expo app**: Use `npx convex dev` to configure `CONVEX_DEPLOYMENT` and `EXPO_PUBLIC_CONVEX_URL` in `.env.local`. The Android `preview` profile in `eas.json` includes the development URL for the standalone test APK. Set `EXPO_PUBLIC_CONVEX_URL` to the production URL in the EAS `production` environment for production builds.
+2. **Convex backend**: In the [Convex dashboard](https://dashboard.convex.dev/), select the target deployment and set its [environment variables](https://docs.convex.dev/production/environment-variables): `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `PASSWORD_RESET_URL_BASE`. Use PayMongo test credentials for development. For production password-reset email, use a verified Resend sender and an app deep link such as `fishmart://forgot-password`. Do not put these backend settings in the EAS app environment.
 
-   `RESEND_FROM_EMAIL` must be a verified sender/domain in Resend for production password-reset email delivery.
-
-2. **EAS Login**:
+3. **EAS Login**:
    ```bash
    eas login
    ```
@@ -38,13 +27,11 @@ Ensure you have the following installed:
 To deploy the backend functions and schema to your production Convex project:
 
 ```bash
-npx convex deploy
+npx convex deploy --dry-run --typecheck enable
+npx convex deploy --typecheck enable
 ```
 
-For development:
-```bash
-npx convex dev
-```
+For development, use `npm run convex:dev` instead. To regenerate bindings without deploying, run `npx convex codegen --typecheck enable`.
 
 ---
 

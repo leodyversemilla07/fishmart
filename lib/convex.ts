@@ -1,16 +1,11 @@
 import { ConvexReactClient } from "convex/react";
+import { Platform } from "react-native";
 
-// Safely get convex URL, allowing for graceful fallback on web
-const getConvexUrl = () => {
-    // On web, we need to ensure the URL is available
-    if (typeof window === 'undefined') {
-        // Server-side rendering - return undefined to skip initialization
-        return undefined;
-    }
-    return process.env.EXPO_PUBLIC_CONVEX_URL;
-};
-
-const convexUrl = getConvexUrl();
+// Skip client initialization during static web rendering, not on native.
+const isWeb = Platform.OS === 'web';
+const convexUrl = isWeb && typeof window === 'undefined'
+    ? undefined
+    : process.env.EXPO_PUBLIC_CONVEX_URL;
 
 if (!convexUrl) {
     // Only throw in development, not in production web builds
@@ -19,4 +14,6 @@ if (!convexUrl) {
     }
 }
 
-export const convex = convexUrl ? new ConvexReactClient(convexUrl) : null;
+export const convex = convexUrl
+    ? new ConvexReactClient(convexUrl, { unsavedChangesWarning: isWeb })
+    : null;

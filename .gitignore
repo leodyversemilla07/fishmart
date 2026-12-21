@@ -18,6 +18,9 @@ pnpm-debug.log*
 *.env
 *.env.*
 
+# Local Convex deployment data
+.convex/
+
 # Expo
 .expo/
 dist/
